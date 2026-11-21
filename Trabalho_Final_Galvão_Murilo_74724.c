@@ -21,81 +21,68 @@ typedef struct	drawer
 	int	quantidade;
 }	drw;
 
-/*void	Read_bin(FILE *bin, int	n_meds, meds	**medicamentos, drw		**gavetas)
-{
-	int	i;
-
-	printf("read bin");
-	*medicamentos = malloc(sizeof(meds)*n_meds);
-	*gavetas = malloc(sizeof(drw)*200);
-	if (!(*medicamentos) || !(*gavetas))
-	{
-		printf("Erro ao ler bin");
-		return;
-	}
-	i = 0;
-	while (i < n_meds)
-	{
-		if (fread(&(*medicamentos)[i].identificador, sizeof(int), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread((*medicamentos)[i].nome, sizeof(char), 50, bin) != 50)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].custo, sizeof(float), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].preco, sizeof(float), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].receita_med, sizeof(int), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].stock, sizeof(int), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].vendas, sizeof(int), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].receita_ganha, sizeof(float), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		if (fread(&(*medicamentos)[i].lucro_ganho, sizeof(float), 1, bin) != 1)
-			{printf("Erro ao ler ficheiro"); return;}
-		i++;
-	}
-	i = 0;
-	while (i < 200)
-	{
-		fread(&(*gavetas)[i].identificador, sizeof(int), 1, bin);
-		fread(&(*gavetas)[i].quantidade, sizeof(int), 1, bin);
-		i++;
-	}
-}*/
-
-int	Carregar_Farmacia(char file_argv[], meds	*medicamentos, drw		*gavetas)
+int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 {
 	FILE	*bin;
 	char	file[50];
 	int		n_meds;
-  // medicamentos->identificador=3;
-	printf("Carregando");
+	int		i;
+
 	if (!file_argv)
 	{
 		printf("\nQual o ficheiro bin(Max 50 chars): ");
 		scanf("%49s", file);
 		bin = fopen(file , "rb");
-		if (!bin)
-		{
-			printf("Error in file opening");
-			return (-1);
-		}
-		if (fread(n_meds, sizeof(int), 1, bin) == 1)
-			//Read_bin(bin, n_meds, &medicamentos, &gavetas);
-		fclose(bin);
-		return (n_meds);
 	}
-	bin = fopen(file_argv , "rb");
-	printf("file opened");
+	else
+		bin = fopen(file_argv , "rb");
 	if (!bin)
 	{
 		printf("Error in file opening");
 		return (-1);
 	}
-	if (fread(n_meds, sizeof(int), 1, bin) == 1)
-			//Read_bin(bin, n_meds, &medicamentos, &gavetas);
+	if (fread(&n_meds, sizeof(int), 1, bin) == 1)
+	{
+		*medicamentos = malloc(sizeof(meds)*n_meds);
+		*gavetas = malloc(sizeof(drw)*200);
+		if (!(*medicamentos) || !(*gavetas))
+		{
+			printf("Erro ao ler bin");
+			return (-1);
+		}
+		i = 0;
+		while (i < n_meds)
+		{
+			if (fread(&(*medicamentos)[i].identificador, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread((*medicamentos)[i].nome, sizeof(char), 50, bin) != 50)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].custo, sizeof(float), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].preco, sizeof(float), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].receita_med, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].stock, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].vendas, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].receita_ganha, sizeof(float), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*medicamentos)[i].lucro_ganho, sizeof(float), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			i++;
+		}
+		i = 0;
+		while (i < 200)
+		{
+			if (fread(&(*gavetas)[i].identificador, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			if (fread(&(*gavetas)[i].quantidade, sizeof(int), 1, bin) != 1)
+				{printf("Erro ao ler ficheiro"); return (-1);}
+			i++;
+		}
+	}
 	fclose(bin);
 	return (n_meds);
 }
@@ -111,16 +98,16 @@ void	Mostrar_Armazen(drw *gavetas)
 		return ;
 	}
 	printf("\n===== ARMAZEN =====\n");
-	printf("\t\t0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t10\t11\t12\t13\t14\t15\t16\t17\t18\t19");
+	printf("\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\n","0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19");
 	for (int i = 0; i < 10; i++)
 	{
-		printf("\n %d |\t", i);
+		printf("\n %d |    ", i);
 		for (int j = 0; j < 20; j++)
 		{
-			temp = gavetas[j].quantidade;
+			temp = gavetas[j].quantidade / 15;
 			while (temp > 0)
 			{
-				printf("%i\t", gavetas[j].identificador);
+				printf("%-1d\t", gavetas[j].identificador);
 				stock++;
 				temp--;
 			}
@@ -141,11 +128,12 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 		printf("Carregar Farmacia primeiro");
 		return ;
 	}
-	printf("ID\tMedicamento\t\tStock\tPreço\tReceita\tGavetas\tMinimo");
+	printf("%-4s %-49s %7s %8s %9s %9s %8s\n","ID", "Medicamento", "Stock", "Preço", "Receita", "Gavetas", "Minimo");
 	while (i < n_meds)
 	{
 		total = 0;
-		printf("%i\t%49s\t\t%i\t%f\t%s\t%i\t%i", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gavetas[i].quantidade, medicamentos[i].stock);
+		printf("%-4d %-49s %7i %8.2f %9s %8i %7i\n", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gavetas[i].quantidade, medicamentos[i].stock);
+		i++;
 	}
 }
 
@@ -174,7 +162,7 @@ int	main(int argc, char *argv[])
 		scanf("%i", &op);
 		switch (op)
 		{
-		case 1: //n_meds = Carregar_Farmacia(NULL, medicamentos, gavetas);
+		case 1: n_meds = Carregar_Farmacia(NULL, &medicamentos, &gavetas);
 			break;
 		case 2: Mostrar_Armazen(gavetas);
 			break;
