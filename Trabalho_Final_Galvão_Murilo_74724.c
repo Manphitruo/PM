@@ -87,32 +87,45 @@ int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 	return (n_meds);
 }
 
-void	Mostrar_Armazen(drw *gavetas)
+void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 {
 	int	stock;
 	int	temp;
+	int	num = 0;
+	int	M_id;
 
 	if (!gavetas)
 	{
 		printf("Carregar Farmacia primeiro");
 		return ;
 	}
+	M_id = medicamentos[n_meds - 1].identificador;
+	while (gavetas[num].identificador != M_id)
+		num++;
+	M_id = num;
+	num = 0;
 	printf("\n===== ARMAZEN =====\n");
-	printf("\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\t%-1s\n","0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19");
+	printf("\t%-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s\n","0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19");
 	for (int i = 0; i < 10; i++)
 	{
 		printf("\n %d |    ", i);
 		for (int j = 0; j < 20; j++)
 		{
-			temp = gavetas[j].quantidade / 15;
+			temp = gavetas[num].quantidade / 15;
+			if (num > M_id)
+				printf("%-2s ", ".");
+			else if (temp == 0)
+			{
+				printf("%-2d ", gavetas[num].identificador);
+				stock++;
+			}
 			while (temp > 0)
 			{
-				printf("%-1d\t", gavetas[j].identificador);
+				printf("%-2d ", gavetas[num].identificador);
 				stock++;
 				temp--;
 			}
-			if (temp == 0)
-				printf(".\t");
+			num++;
 		}
 	}
 	printf("\nGavetas ocupadas: %d de 200", stock);
@@ -121,7 +134,9 @@ void	Mostrar_Armazen(drw *gavetas)
 void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 {
 	int	i = 0;
+	int	j = 0;
 	int	total;
+	int	gav;
 
 	if (!medicamentos || !gavetas)
 	{
@@ -132,8 +147,25 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 	while (i < n_meds)
 	{
 		total = 0;
-		printf("%-4d %-49s %7i %8.2f %9s %8i %7i\n", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gavetas[i].quantidade, medicamentos[i].stock);
+		gav = 0;
+		for (j; gavetas[j].identificador == gavetas[j + 1].identificador; j++)
+		{
+			total += gavetas[j].quantidade;
+			gav++;
+		}
+		if (gavetas[j].identificador == gavetas[j - 1].identificador)
+		{
+			gav++;
+			total += gavetas[j].quantidade;
+		}
+		else if (gavetas[j].identificador != gavetas[j + 1].identificador && gavetas[j].identificador != gavetas[j - 1].identificador)
+		{
+			gav++;
+			total += gavetas[j].quantidade;
+		}
+		printf("%-4d %-49s %7i %8.2f %9s %8i %7i\n", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gav, medicamentos[i].stock);
 		i++;
+		j++;
 	}
 }
 
@@ -164,7 +196,7 @@ int	main(int argc, char *argv[])
 		{
 		case 1: n_meds = Carregar_Farmacia(NULL, &medicamentos, &gavetas);
 			break;
-		case 2: Mostrar_Armazen(gavetas);
+		case 2: Mostrar_Armazen(gavetas, medicamentos, n_meds);
 			break;
 		case 3: Listar_Stock(medicamentos, n_meds, gavetas);
 			break;
