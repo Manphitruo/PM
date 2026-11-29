@@ -89,7 +89,7 @@ int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 
 void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 {
-	int	stock;
+	int	stock = 0;
 	int	temp;
 	int	num = 0;
 	int	M_id;
@@ -104,7 +104,7 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 		num++;
 	M_id = num;
 	num = 0;
-	printf("\n===== ARMAZEN =====\n");
+	printf("===== ARMAZEN =====\n");
 	printf("\t%-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s %-2s\n","0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19");
 	for (int i = 0; i < 10; i++)
 	{
@@ -128,7 +128,7 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 			num++;
 		}
 	}
-	printf("\nGavetas ocupadas: %d de 200", stock);
+	printf("\nGavetas ocupadas: %d de 200\n", stock);
 }
 
 void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
@@ -148,10 +148,11 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 	{
 		total = 0;
 		gav = 0;
-		for (j; gavetas[j].identificador == gavetas[j + 1].identificador; j++)
+		while (gavetas[j].identificador == gavetas[j + 1].identificador)
 		{
 			total += gavetas[j].quantidade;
 			gav++;
+			j++;
 		}
 		if (gavetas[j].identificador == gavetas[j - 1].identificador)
 		{
@@ -163,10 +164,73 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 			gav++;
 			total += gavetas[j].quantidade;
 		}
-		printf("%-4d %-49s %7i %8.2f %9s %8i %7i\n", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gav, medicamentos[i].stock);
+		printf("%-4d %-49s %7i %8.2f %9s %8i %7i", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gav, medicamentos[i].stock);
+		if (total <= medicamentos[i].stock)
+			printf(" <- Abaixo do minimo\n");
+		else
+			printf("\n");
 		i++;
 		j++;
 	}
+}
+
+int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
+{
+	FILE	*bin;
+	meds	*repo;
+	drw		*repo_gav;
+	char	file[50];
+	char	*c;
+	int		n_lines;
+	int		i;
+	int		j;
+
+	printf("\nQual o ficheiro txt(Max 50 chars): ");
+	scanf("%49s", file);
+	bin = fopen(file , "r");
+	if (!bin)
+	{
+		printf("Error in file opening");
+		return (-1);
+	}
+	n_lines = 0;
+	while(c != '\n')
+	{
+		fgets(c, 1, bin);
+		if (c == '\n')
+		{
+			n_lines++;
+			fgets(c, 1, bin);
+		}
+	}
+	repo = malloc(sizeof(meds) * n_lines);
+	repo_gav = malloc(sizeof(drw) * n_lines);
+	i = 0;
+	while (i < n_lines)
+	{
+		j = 0;
+		while (c != ' ')
+			fgets(&repo[i].nome[j++], 1, bin);
+		while (c != ' ')
+			fgets(&repo_gav[i].quantidade, 2, bin);
+		while (c != ' ')
+			fgets(&repo[i].custo, 3, bin);
+		while (c != ' ')
+			fgets(&repo[i].preco, 3, bin);
+		while (c != ' ')
+			fgets(&repo[i].receita_med, 1, bin);
+		while (c != ' ')
+			fgets(&repo[i].stock, 1, bin);
+		i++;
+	}
+	*medicamentos = realloc(sizeof(meds)*(n_meds + ));
+		if (!(*medicamentos))
+		{
+			printf("Erro ao ler bin");
+			return (-1);
+		}
+	fclose(bin);
+	return (n_meds);
 }
 
 int	main(int argc, char *argv[])
@@ -192,6 +256,7 @@ int	main(int argc, char *argv[])
 		printf("\n9 - Otimizar Armazén");
 		printf("\n0 - Guardar e Sair\n");
 		scanf("%i", &op);
+		printf("\n");
 		switch (op)
 		{
 		case 1: n_meds = Carregar_Farmacia(NULL, &medicamentos, &gavetas);
@@ -200,7 +265,7 @@ int	main(int argc, char *argv[])
 			break;
 		case 3: Listar_Stock(medicamentos, n_meds, gavetas);
 			break;
-		case 4:
+		case 4: Encomenda(&medicamentos, &gavetas);
 			break;
 		case 5:
 			break;
@@ -216,6 +281,7 @@ int	main(int argc, char *argv[])
 		default:	printf("\nOpção Invalida");
 		}
 	}
+	
 	free(medicamentos);
 	free(gavetas);
 }
