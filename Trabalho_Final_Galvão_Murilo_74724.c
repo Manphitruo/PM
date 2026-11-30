@@ -208,6 +208,7 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 	repo = malloc(sizeof(meds) * n_lines);
 	repo_gav = malloc(sizeof(drw) * n_lines);
 	i = 0;
+	rewind(bin);
 	while (i < n_lines)
 	{
 		j = 0;
