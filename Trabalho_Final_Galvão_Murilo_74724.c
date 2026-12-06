@@ -22,6 +22,30 @@ typedef struct	drawer
 	int	quantidade;
 }	drw;
 
+void	del(meds **medicamentos, drw **gavetas, int n_meds)
+{
+	int	i;
+
+	for (i = 0; i < n_meds; i++)
+	{
+		(*medicamentos)[i].identificador = 0;
+		for (int j = 0; j < 50; j++)
+			(*medicamentos)[i].nome[j] = 0;
+		(*medicamentos)[i].custo = 0;
+		(*medicamentos)[i].preco = 0;
+		(*medicamentos)[i].receita_med = 0;
+		(*medicamentos)[i].stock = 0;
+		(*medicamentos)[i].vendas = 0;
+		(*medicamentos)[i].receita_ganha = 0;
+		(*medicamentos)[i].lucro_ganho = 0;
+	}
+	for (i = 0; i < 200; i++)
+	{
+		(*gavetas)[i].identificador = 0;
+		(*gavetas)[i].quantidade = 0;
+	}
+}
+
 int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 {
 	FILE	*bin;
@@ -44,6 +68,12 @@ int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 	}
 	if (fread(&n_meds, sizeof(int), 1, bin) == 1)
 	{
+		if (*medicamentos != NULL || *gavetas != NULL)
+		{
+			del(medicamentos, gavetas, n_meds);
+			free(*medicamentos);
+			free(*gavetas);
+		}
 		*medicamentos = calloc(n_meds, sizeof(meds));
 		*gavetas = calloc(200, sizeof(drw));
 		if (!(*medicamentos) || !(*gavetas))
@@ -186,6 +216,7 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 	int		i;
 	int		j;
 	int		k;
+	int		add;
 
 	printf("\nQual o ficheiro txt(Max 50 chars): ");
 	scanf("%49s", file);
@@ -211,7 +242,6 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 	rewind(bin);
 	while (i < n_lines)
 	{
-		j = 0;
 		fscanf(bin, "%s", repo[i].nome);
 		fscanf(bin, "%2i", &repo_gav[i].quantidade);
 		fscanf(bin, "%4f", &repo[i].custo);
@@ -221,12 +251,11 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 		i++;
 	}
 	i = 0;
-	printf("\nprintf : %s", repo[i].nome);
-	/* while (i < n_lines)
+	while (i < n_lines)
 	{
 		j = 0;
 		k = 0;
-		while (!strcmp((*medicamentos)[j].nome, repo[i].nome) && j < n_meds)
+		while (j < n_meds && !strcmp((*medicamentos)[j].nome, repo[i].nome))
 			j++;
 		if (j == n_meds)
 		{
@@ -239,32 +268,35 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 			(*medicamentos)[j].identificador = (*medicamentos)[j - 1].identificador + 1;
 			n_meds++;
 		}
-		strcpy(repo[i].nome, (*medicamentos)[j].nome);
 		while ((*medicamentos)[j].identificador != (*gavetas)[k].identificador && (*gavetas)[k].identificador)
 			k++;
 		(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
+		printf("%s: entrada de %i unidades.\n", (*medicamentos)[j].nome, repo_gav[i].quantidade);
 		while (repo_gav[i].quantidade != 0)
 		{
-			while ((*gavetas)[k].quantidade + 1 <= 15)
+			add = 0;
+			while (repo_gav[i].quantidade != 0 && (*gavetas)[k].quantidade + 1 <= 15)
 			{
 				(*gavetas)[k].quantidade++;
+				add++;
 				repo_gav[i].quantidade--;
 			}
-			if (((*gavetas)[k].identificador == (*gavetas)[k + 1].identificador) || (*gavetas)[k].identificador == 0)
+			if (add != 0)
+				printf("Gaveta (%i,%i): +%i (fica com %i).\n", (k / 20), (k % 20), add, (*gavetas)[k].quantidade);
+			if (k < 200 && (*gavetas)[k].quantidade == 15)
 				k++;
-			else
-			{
-				while ((*gavetas)[k].identificador != 0)
-					k++;
+			while (k < 200 && ((*gavetas)[k].identificador != 0 && ((*gavetas)[k].identificador != (*medicamentos)[j].identificador) && (*gavetas)[k].quantidade + 1 <= 15))
+				k++;
+			if ((*gavetas)[k].identificador == 0)
 				(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
-			}
 		}
 		(*medicamentos)[j].custo = repo[i].custo;
 		(*medicamentos)[j].preco = repo[i].preco;
 		(*medicamentos)[j].receita_med = repo[i].receita_med;
 		(*medicamentos)[j].stock = repo[i].stock;
+		
 		i++;
-	} */
+	}
 	fclose(bin);
 	return (n_lines);
 }
