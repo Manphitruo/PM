@@ -22,30 +22,6 @@ typedef struct	drawer
 	int	quantidade;
 }	drw;
 
-void	del(meds **medicamentos, drw **gavetas, int n_meds)
-{
-	int	i;
-
-	for (i = 0; i < n_meds; i++)
-	{
-		(*medicamentos)[i].identificador = 0;
-		for (int j = 0; j < 50; j++)
-			(*medicamentos)[i].nome[j] = 0;
-		(*medicamentos)[i].custo = 0;
-		(*medicamentos)[i].preco = 0;
-		(*medicamentos)[i].receita_med = 0;
-		(*medicamentos)[i].stock = 0;
-		(*medicamentos)[i].vendas = 0;
-		(*medicamentos)[i].receita_ganha = 0;
-		(*medicamentos)[i].lucro_ganho = 0;
-	}
-	for (i = 0; i < 200; i++)
-	{
-		(*gavetas)[i].identificador = 0;
-		(*gavetas)[i].quantidade = 0;
-	}
-}
-
 int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 {
 	FILE	*bin;
@@ -70,7 +46,6 @@ int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 	{
 		if (*medicamentos != NULL || *gavetas != NULL)
 		{
-			del(medicamentos, gavetas, n_meds);
 			free(*medicamentos);
 			free(*gavetas);
 		}
@@ -131,7 +106,7 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 		return ;
 	}
 	M_id = medicamentos[n_meds - 1].identificador;
-	while (gavetas[num].identificador != M_id)
+	while (num < 200 && gavetas[num].identificador != M_id)
 		num++;
 	M_id = num;
 	num = 0;
@@ -205,9 +180,10 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 	}
 }
 
-int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
+int	Encomenda(meds **medicamentos, drw **gavetas, int	*n_meds)
 {
 	FILE	*bin;
+	meds	*temp;
 	meds	*repo;
 	drw		*repo_gav;
 	char	file[50];
@@ -227,6 +203,7 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 		return (-1);
 	}
 	n_lines = 0;
+	c = 'a';
 	while(c != EOF)
 	{
 		c = fgetc(bin);
@@ -236,13 +213,13 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 			c = fgetc(bin);
 		}
 	}
-	repo = malloc(sizeof(meds) * n_lines);
-	repo_gav = malloc(sizeof(drw) * n_lines);
+	repo = calloc(n_lines, sizeof(meds));
+	repo_gav = calloc(n_lines, sizeof(drw));
 	i = 0;
 	rewind(bin);
 	while (i < n_lines)
 	{
-		fscanf(bin, "%s", repo[i].nome);
+		fscanf(bin, "%49s", repo[i].nome);
 		fscanf(bin, "%2i", &repo_gav[i].quantidade);
 		fscanf(bin, "%4f", &repo[i].custo);
 		fscanf(bin, "%4f", &repo[i].preco);
@@ -255,22 +232,29 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 	{
 		j = 0;
 		k = 0;
-		while (j < n_meds && !strcmp((*medicamentos)[j].nome, repo[i].nome))
+		while (j < *n_meds && strcmp((*medicamentos)[j].nome, repo[i].nome))
 			j++;
-		if (j == n_meds)
+		if (j == *n_meds)
 		{
-			*medicamentos = realloc(*medicamentos ,sizeof(medicamentos) + sizeof(meds));
-			if (!(*medicamentos))
+			(*n_meds)++;
+			temp = realloc(*medicamentos , *n_meds * sizeof(meds));
+			if (!(temp))
 			{
 				printf("Erro no realloc");
+				(*n_meds)--;
+				free(repo);
+				free(repo_gav);
+				fclose(bin);
 				return (-1);
 			}
+			*medicamentos = temp;
 			(*medicamentos)[j].identificador = (*medicamentos)[j - 1].identificador + 1;
-			n_meds++;
+			strcpy((*medicamentos)[j].nome, repo[i].nome);
 		}
-		while ((*medicamentos)[j].identificador != (*gavetas)[k].identificador && (*gavetas)[k].identificador)
+		while (k < 200 && (*medicamentos)[j].identificador != (*gavetas)[k].identificador && (*gavetas)[k].identificador)
 			k++;
-		(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
+		if (k < 200)
+			(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
 		printf("%s: entrada de %i unidades.\n", (*medicamentos)[j].nome, repo_gav[i].quantidade);
 		while (repo_gav[i].quantidade != 0)
 		{
@@ -283,21 +267,31 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	n_meds)
 			}
 			if (add != 0)
 				printf("Gaveta (%i,%i): +%i (fica com %i).\n", (k / 20), (k % 20), add, (*gavetas)[k].quantidade);
-			if (k < 200 && (*gavetas)[k].quantidade == 15)
+			if (k < 200 && (*gavetas)[k].identificador == (*medicamentos)[j].identificador && (*gavetas)[k].quantidade == 15)
 				k++;
-			while (k < 200 && ((*gavetas)[k].identificador != 0 && ((*gavetas)[k].identificador != (*medicamentos)[j].identificador) && (*gavetas)[k].quantidade + 1 <= 15))
+			while (k < 200 && ((*gavetas)[k].identificador != 0 && ((*gavetas)[k].identificador != (*medicamentos)[j].identificador) || (*gavetas)[k].quantidade == 15))
 				k++;
-			if ((*gavetas)[k].identificador == 0)
+			if (k < 200 && (*gavetas)[k].identificador == 0 && repo_gav[i].quantidade != 0)
 				(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
+			if (k == 200)
+			{
+				printf("Espaço insuficiente.\nConteudo não armazenado:\n");
+				while(i < n_lines)
+					printf("%s\n", repo[i++].nome);
+				break;
+			}
 		}
 		(*medicamentos)[j].custo = repo[i].custo;
 		(*medicamentos)[j].preco = repo[i].preco;
 		(*medicamentos)[j].receita_med = repo[i].receita_med;
 		(*medicamentos)[j].stock = repo[i].stock;
-		
+		if (k == 200)
+			break;
 		i++;
 	}
 	fclose(bin);
+	free(repo);
+	free(repo_gav);
 	return (n_lines);
 }
 
@@ -333,7 +327,7 @@ int	main(int argc, char *argv[])
 			break;
 		case 3: Listar_Stock(medicamentos, n_meds, gavetas);
 			break;
-		case 4: Encomenda(&medicamentos, &gavetas, n_meds);
+		case 4: Encomenda(&medicamentos, &gavetas, &n_meds);
 			break;
 		case 5:
 			break;
@@ -349,7 +343,7 @@ int	main(int argc, char *argv[])
 		default:	printf("\nOpção Invalida");
 		}
 	}
-	
+	//if algo return -1 go to free
 	free(medicamentos);
 	free(gavetas);
 }
