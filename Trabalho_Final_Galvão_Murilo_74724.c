@@ -105,7 +105,7 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 		printf("Carregar Farmacia primeiro");
 		return ;
 	}
-	M_id = medicamentos[n_meds - 1].identificador;
+	M_id = medicamentos[n_meds].identificador;
 	while (num < 200 && gavetas[num].identificador != M_id)
 		num++;
 	M_id = num;
@@ -118,7 +118,7 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 		for (int j = 0; j < 20; j++)
 		{
 			temp = gavetas[num].quantidade / 15;
-			if (num > M_id)
+			if (num >= M_id)
 				printf("%-2s ", ".");
 			else if (temp == 0)
 			{
@@ -269,7 +269,7 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	*n_meds)
 				printf("Gaveta (%i,%i): +%i (fica com %i).\n", (k / 20), (k % 20), add, (*gavetas)[k].quantidade);
 			if (k < 200 && (*gavetas)[k].identificador == (*medicamentos)[j].identificador && (*gavetas)[k].quantidade == 15)
 				k++;
-			while (k < 200 && ((*gavetas)[k].identificador != 0 && ((*gavetas)[k].identificador != (*medicamentos)[j].identificador) || (*gavetas)[k].quantidade == 15))
+			while (k < 200 && ((*gavetas)[k].identificador != 0 && (((*gavetas)[k].identificador != (*medicamentos)[j].identificador) || (*gavetas)[k].quantidade == 15)))
 				k++;
 			if (k < 200 && (*gavetas)[k].identificador == 0 && repo_gav[i].quantidade != 0)
 				(*gavetas)[k].identificador = (*medicamentos)[j].identificador;
@@ -327,9 +327,9 @@ int	main(int argc, char *argv[])
 			break;
 		case 3: Listar_Stock(medicamentos, n_meds, gavetas);
 			break;
-		case 4: Encomenda(&medicamentos, &gavetas, &n_meds);
+		case 4: if(Encomenda(&medicamentos, &gavetas, &n_meds) == -1) {break;} 
 			break;
-		case 5:
+		case 5: Venda();
 			break;
 		case 6:
 			break;
