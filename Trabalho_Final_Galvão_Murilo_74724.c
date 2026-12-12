@@ -137,12 +137,35 @@ void	Mostrar_Armazen(drw *gavetas, meds *medicamentos, int n_meds)
 	printf("\nGavetas ocupadas: %d de 200\n", stock);
 }
 
+int	stock(drw *gavetas, int *j, int *gav)
+{
+	int	total = 0;
+
+	while (gavetas[*j].identificador == gavetas[*j + 1].identificador)
+	{
+		total += gavetas[*j].quantidade;
+		gav++;
+		(*j)++;
+	}
+	if (gavetas[*j].identificador == gavetas[*j - 1].identificador)
+	{
+		gav++;
+		total += gavetas[*j].quantidade;
+	}
+	else if (gavetas[*j].identificador != gavetas[*j + 1].identificador && gavetas[*j].identificador != gavetas[*j - 1].identificador)
+	{
+		gav++;
+		total += gavetas[*j].quantidade;
+	}
+	return (total);
+}
+
 void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 {
 	int	i = 0;
 	int	j = 0;
-	int	total;
-	int	gav;
+	int	total = 0;
+	int	gav = 0;
 
 	if (!medicamentos || !gavetas)
 	{
@@ -152,24 +175,8 @@ void	Listar_Stock(meds	*medicamentos, int	n_meds, drw *gavetas)
 	printf("%-4s %-49s %7s %8s %9s %9s %8s\n","ID", "Medicamento", "Stock", "Preço", "Receita", "Gavetas", "Minimo");
 	while (i < n_meds)
 	{
-		total = 0;
 		gav = 0;
-		while (gavetas[j].identificador == gavetas[j + 1].identificador)
-		{
-			total += gavetas[j].quantidade;
-			gav++;
-			j++;
-		}
-		if (gavetas[j].identificador == gavetas[j - 1].identificador)
-		{
-			gav++;
-			total += gavetas[j].quantidade;
-		}
-		else if (gavetas[j].identificador != gavetas[j + 1].identificador && gavetas[j].identificador != gavetas[j - 1].identificador)
-		{
-			gav++;
-			total += gavetas[j].quantidade;
-		}
+		total = stock(gavetas, &j, &gav);
 		printf("%-4d %-49s %7i %8.2f %9s %8i %7i", medicamentos[i].identificador, medicamentos[i].nome, total, medicamentos[i].preco, medicamentos[i].receita_med? "Yes": "No", gav, medicamentos[i].stock);
 		if (total <= medicamentos[i].stock)
 			printf(" <- Abaixo do minimo\n");
@@ -295,6 +302,69 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	*n_meds)
 	return (n_lines);
 }
 
+void	Venda(meds *medicamentos, drw *gavetas, int n_meds)
+{
+	char	str[50];
+	char	nif[9];
+	int		op;
+	int		temp;
+	int		i;
+	int		j;
+	int		k;
+
+	printf("\nNome do medicamento: ");
+	scanf("%s", str);
+	j = 0;
+	while(j < n_meds && strcmp(str, medicamentos[j].nome))
+		j++;
+	if (j == n_meds)
+	{
+		op = 1;
+		j = 0;
+		i = 0;
+		while(j < n_meds)
+		{
+			i = 0;
+			k = 0;
+			while (str[i] && medicamentos[j].nome[k] && str[i] == medicamentos[j].nome[k] && medicamentos[j].nome[k] != '_')
+			{
+				i++;
+				k++;
+			}
+			if (medicamentos[j].nome[k] == '_')
+			{
+				temp = j;
+				temp = stock(gavetas, &temp, 0);
+				printf("%i - %s  Stock: %i Preco: %.2f EUR\n", op, medicamentos[j].nome, temp, medicamentos[j].preco);
+				op++;
+			}
+			j++;
+		}
+		printf("Escolha o medicamento (0 para cancelar): ");
+		scanf("%i", &op);
+		j = 0;
+		temp = 0;
+		while(j < n_meds)
+		{
+			i = 0;
+			k = 0;
+			while (str[i] && medicamentos[j].nome[k] && str[i] == medicamentos[j].nome[k] && medicamentos[j].nome[k] != '_')
+			{
+				i++;
+				k++;
+			}
+			if (medicamentos[j].nome[k] == '_')
+			{
+				temp++;
+				if (temp == op)
+					break;
+			}
+			j++;
+		}
+	}
+	
+}
+
 int	main(int argc, char *argv[])
 {
 	meds	*medicamentos = NULL;
@@ -329,7 +399,7 @@ int	main(int argc, char *argv[])
 			break;
 		case 4: if(Encomenda(&medicamentos, &gavetas, &n_meds) == -1) {break;} 
 			break;
-		case 5: Venda();
+		case 5: Venda(medicamentos, gavetas, n_meds);
 			break;
 		case 6:
 			break;
