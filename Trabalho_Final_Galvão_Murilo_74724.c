@@ -32,7 +32,8 @@ int	Carregar_Farmacia(char file_argv[], meds	**medicamentos, drw		**gavetas)
 	if (!file_argv)
 	{
 		printf("\nQual o ficheiro bin(Max 50 chars): ");
-		scanf("%49s", file);
+		while (getchar() != '\n');
+		scanf("%49[^\n]", file);
 		bin = fopen(file , "rb");
 	}
 	else
@@ -202,7 +203,8 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	*n_meds)
 	int		add;
 
 	printf("\nQual o ficheiro txt(Max 50 chars): ");
-	scanf("%49s", file);
+	while (getchar() != '\n');
+	scanf("%49[^\n]", file);
 	bin = fopen(file , "r");
 	if (!bin)
 	{
@@ -305,7 +307,7 @@ int	Encomenda(meds **medicamentos, drw **gavetas, int	*n_meds)
 void	Venda(meds *medicamentos, drw *gavetas, int n_meds)
 {
 	char	str[50];
-	char	nif[9];
+	//char	nif[9];
 	int		op;
 	int		temp;
 	int		i;
